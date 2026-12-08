@@ -4,7 +4,7 @@ Projet fil rouge du module **Back-end avancé : Laravel, API et données** (IFRA
 
 Vous construisez, en équipe, l'API back-end d'une plateforme de billetterie d'événements : concerts, matchs, conférences. Ce dépôt fournit le socle : Laravel, l'environnement Docker, le modèle de données et un jeu de données volumineux. **Aucun endpoint n'est encore écrit** : c'est votre travail, séance après séance.
 
-## Démarrage
+## Démarrage 
 
 > **À rédiger par votre équipe (ticket BIL-101).** Décrivez ici, pas à pas, comment lancer le projet sur une machine neuve. Un autre membre de l'équipe doit pouvoir suivre cette section sans aide.
 
