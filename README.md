@@ -4,9 +4,83 @@ Projet fil rouge du module **Back-end avancé : Laravel, API et données** (IFRA
 
 Vous construisez, en équipe, l'API back-end d'une plateforme de billetterie d'événements : concerts, matchs, conférences. Ce dépôt fournit le socle : Laravel, l'environnement Docker, le modèle de données et un jeu de données volumineux. **Aucun endpoint n'est encore écrit** : c'est votre travail, séance après séance.
 
-## Démarrage 
+## Démarrage
 
-> **À rédiger par votre équipe (ticket BIL-101).** Décrivez ici, pas à pas, comment lancer le projet sur une machine neuve. Un autre membre de l'équipe doit pouvoir suivre cette section sans aide.
+### Prérequis
+
+- Git
+- Docker Desktop démarré, avec Docker Compose v2 (`docker compose`)
+
+PHP et Composer sont utilisés dans le conteneur `app` : il n'est pas nécessaire de les installer sur la machine. Sous Linux, renseignez `USER_ID` et `GROUP_ID` dans `.env` avec les résultats de `id -u` et `id -g`.
+
+### Installation
+
+1. Clonez le dépôt de l'équipe et ouvrez son dossier :
+
+   ```bash
+   git clone <URL_DU_DEPOT>
+   cd Billetterie
+   ```
+
+2. Créez `.env` depuis le modèle, sans remplacer un fichier existant :
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Sous macOS ou Linux, utilisez `cp .env.example .env` uniquement si `.env` n'existe pas déjà. Les valeurs par défaut de `.env.example` correspondent à `docker-compose.yml`, notamment `DB_HOST=mysql`, la base `billetterie` et `SEED_SCALE=small`. Ne publiez jamais `.env`.
+
+3. Vérifiez que Docker Desktop est démarré, puis construisez l'image PHP et démarrez MySQL et Redis :
+
+   ```bash
+   docker compose build app
+   docker compose up -d mysql redis
+   ```
+
+4. Installez les dépendances PHP dans le conteneur, puis démarrez les quatre services :
+
+   ```bash
+   docker compose run --rm app composer install
+   docker compose up -d
+   ```
+
+   Compose attend que MySQL et Redis soient sains avant de démarrer `app`. Le service `mailpit` expose son interface sur `http://localhost:8025`.
+
+5. Générez la clé Laravel lors de la première installation uniquement, puis créez les tables et les données de démonstration :
+
+   ```bash
+   docker compose exec app php artisan key:generate
+   docker compose exec app php artisan migrate --seed
+   ```
+
+   Le seed utilise `SEED_SCALE=small` par défaut. Ne choisissez pas `full` pour le travail courant : il génère environ 500 000 billets. Les identifiants de démonstration et leurs mots de passe sont indiqués dans la section [Comptes de démonstration](#comptes-de-démonstration).
+
+### Vérifications et commandes courantes
+
+L'API répond sur `http://localhost:8000` et son endpoint de santé est [`http://localhost:8000/up`](http://localhost:8000/up). Pour vérifier les migrations, les tests et les outils de qualité :
+
+```bash
+docker compose exec app php artisan migrate:status
+docker compose exec app php artisan test
+docker compose exec app ./vendor/bin/pint --test
+docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G
+```
+
+Le script Composer `test` peut également être lancé dans le conteneur avec `docker compose exec app composer test`. Les commandes `artisan`, Composer et les outils PHP du projet doivent être lancés dans `app`, pas avec le PHP local.
+
+### Arrêter les services
+
+```bash
+docker compose stop
+```
+
+Pour arrêter et supprimer les conteneurs tout en conservant les volumes de données :
+
+```bash
+docker compose down
+```
+
+N'ajoutez pas `-v` à `docker compose down` sauf si vous souhaitez explicitement supprimer les volumes MySQL et Redis.
 
 ## Ce que contient le dépôt
 
