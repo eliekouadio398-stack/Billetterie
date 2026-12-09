@@ -64,9 +64,10 @@ docker compose exec app php artisan migrate:status
 docker compose exec app php artisan test
 docker compose exec app ./vendor/bin/pint --test
 docker compose exec app ./vendor/bin/phpstan analyse --memory-limit=1G
+docker compose exec app composer check
 ```
 
-Le script Composer `test` peut également être lancé dans le conteneur avec `docker compose exec app composer test`. Les commandes `artisan`, Composer et les outils PHP du projet doivent être lancés dans `app`, pas avec le PHP local.
+Le script `composer check` lance Pint en mode vérification, Larastan puis Pest. Le script Composer `test` peut également être lancé seul avec `docker compose exec app composer test`. Les commandes `artisan`, Composer et les outils PHP du projet doivent être lancés dans `app`, pas avec le PHP local.
 
 ### Arrêter les services
 
@@ -81,6 +82,31 @@ docker compose down
 ```
 
 N'ajoutez pas `-v` à `docker compose down` sauf si vous souhaitez explicitement supprimer les volumes MySQL et Redis.
+
+## Workflow de contribution
+
+Chaque contribution se fait sur une branche dédiée, jamais directement sur `main`. Vérifiez le nom du remote d'équipe avec `git remote -v` ; les commandes ci-dessous utilisent `origin` comme nom d'exemple.
+
+1. Mettez à jour `main`, puis créez une branche pour le ticket :
+
+   ```bash
+   git switch main
+   git pull --ff-only origin main
+   git switch -c feat/BIL-123-description
+   ```
+
+2. Modifiez uniquement le périmètre du ticket, lancez `docker compose exec app composer check`, puis créez des commits clairs :
+
+   ```bash
+   git add chemin/vers/fichier
+   git commit -m "feat: describe the change"
+   git push -u origin feat/BIL-123-description
+   ```
+
+3. Ouvrez une Pull Request vers `main`, décrivez les changements et les vérifications, puis demandez une revue à un autre membre de l'équipe.
+4. Après une approbation et la réussite des contrôles, fusionnez la Pull Request dans `main`. Ne fusionnez pas votre propre Pull Request sans la revue requise.
+
+Les responsables du dépôt doivent protéger `main` dans les paramètres GitHub : exiger une Pull Request et au moins une approbation avant fusion, et empêcher les changements directs. Vérifiez le nom du remote avant de pousser ; il peut différer de `origin`.
 
 ## Ce que contient le dépôt
 
