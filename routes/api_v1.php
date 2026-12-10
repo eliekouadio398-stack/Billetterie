@@ -8,3 +8,6 @@ use Illuminate\Support\Facades\Route;
 | Exemple : Route::get('events', [EventController::class, 'index'])->name('events.index');
 */
 Route::get('events', [EventController::class, 'index'])->name('events.index');
+Route::get('events/{event}', [EventController::class, 'show'])
+    ->whereNumber('event')
+    ->name('events.show');
