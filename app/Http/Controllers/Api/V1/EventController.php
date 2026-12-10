@@ -15,8 +15,7 @@ class EventController extends Controller
     public function index(
         ListEventsRequest $request,
         ListPublishedEvents $listPublishedEvents
-    ): AnonymousResourceCollection
-    {
+    ): AnonymousResourceCollection {
         $perPage = (int) $request->validated('per_page', 15);
 
         return EventResource::collection($listPublishedEvents->handle($perPage));
