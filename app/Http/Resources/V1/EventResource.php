@@ -16,11 +16,14 @@ class EventResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        /** @var Event $event */
+        $event = $this->resource;
+
         return [
-            'id' => $this->id,
-            'title' => $this->title,
-            'category' => $this->category->value,
-            'starts_at' => $this->starts_at->toIso8601String(),
+            'id' => $event->getKey(),
+            'title' => $event->title,
+            'category' => $event->category->value,
+            'starts_at' => $event->starts_at->toIso8601String(),
             'venue' => VenueResource::make($this->whenLoaded('venue')),
         ];
     }

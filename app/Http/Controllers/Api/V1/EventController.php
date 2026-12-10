@@ -12,13 +12,14 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class EventController extends Controller
 {
-    public function index(ListEventsRequest $request, ListPublishedEvents $action): AnonymousResourceCollection
+    public function index(
+        ListEventsRequest $request,
+        ListPublishedEvents $listPublishedEvents
+    ): AnonymousResourceCollection
     {
-        $events = $action->handle(
-            perPage: $request->integer('per_page', 15),
-        );
+        $perPage = (int) $request->validated('per_page', 15);
 
-        return EventResource::collection($events);
+        return EventResource::collection($listPublishedEvents->handle($perPage));
     }
 
     public function show(int $event, ShowPublishedEvent $action): EventDetailResource

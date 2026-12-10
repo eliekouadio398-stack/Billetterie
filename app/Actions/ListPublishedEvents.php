@@ -3,7 +3,7 @@
 namespace App\Actions;
 
 use App\Models\Event;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ListPublishedEvents
 {
@@ -15,7 +15,7 @@ class ListPublishedEvents
         return Event::query()
             ->published()
             ->upcoming()
-            ->with('venue')
+            ->with('venue:id,name,city')
             ->orderBy('starts_at')
             ->orderBy('id')
             ->paginate($perPage);
